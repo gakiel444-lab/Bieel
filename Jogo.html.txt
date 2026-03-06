@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fronteiras do Saber - Painel do Jogo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #f0f2f5; }
+        .card-nation { background-color: #9333ea; color: white; }
+        .card-state { background-color: #2563eb; color: white; }
+        .card-territory { background-color: #dc2626; color: white; }
+        .perspective { perspective: 1000px; }
+        .card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .card-inner.flipped { transform: rotateY(180deg); }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            padding: 24px; text-align: center; border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .card-back { transform: rotateY(180deg); background-color: #111827; color: #e5e7eb; }
+        
+        /* Estilo para as abas de instrução */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .tab-btn.active { border-bottom: 3px solid #ef4444; color: white; }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <div class="max-w-5xl mx-auto">
+        <!-- Cabeçalho -->
+        <header class="text-center mb-10">
+            <h1 class="text-5xl font-extrabold text-gray-900 tracking-tight">Fronteiras do Saber</h1>
+            <p class="text-lg text-gray-500 mt-2 italic">Sistema de Gestão de Partida e Banco de Questões</p>
+        </header>
+
+        <!-- Sorteio de Cartas -->
+        <section class="mb-12 bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+            <h2 class="text-2xl font-bold mb-6 text-center text-gray-800 text-purple-700">Sorteio de Desafios Técnicos</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <button onclick="drawCard('nation')" class="card-nation py-5 rounded-2xl font-bold text-xl hover:scale-105 transition transform shadow-md">
+                    NAÇÃO (Roxo)
+                </button>
+                <button onclick="drawCard('state')" class="card-state py-5 rounded-2xl font-bold text-xl hover:scale-105 transition transform shadow-md">
+                    ESTADO (Azul)
+                </button>
+                <button onclick="drawCard('territory')" class="card-territory py-5 rounded-2xl font-bold text-xl hover:scale-105 transition transform shadow-md">
+                    TERRITÓRIO (Vermelho)
+                </button>
+            </div>
+
+            <!-- Visualização da Carta -->
+            <div id="card-display" class="hidden mt-10 perspective w-full max-w-md mx-auto h-72">
+                <div id="card-inner" class="card-inner w-full h-full relative" onclick="this.classList.toggle('flipped')">
+                    <div id="card-front" class="card-front text-2xl font-bold"></div>
+                    <div id="card-back" class="card-back">
+                        <div class="flex flex-col">
+                            <span class="text-xs uppercase tracking-widest text-blue-400 mb-2 font-semibold">Gabarito Oficial</span>
+                            <p id="card-answer" class="text-lg leading-relaxed"></p>
+                            <span class="text-xs mt-6 opacity-40 italic">Clique na carta para fechar</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção de Regras e Guia -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+            
+            <!-- Painel de Instruções com Abas -->
+            <div class="bg-gray-900 text-white rounded-3xl shadow-xl border-t-4 border-red-600 overflow-hidden flex flex-col">
+                <div class="flex bg-gray-800 p-2">
+                    <button onclick="showTab('reg')" id="btn-reg" class="tab-btn active flex-1 py-2 font-bold text-sm uppercase tracking-wider">Regulamento</button>
+                    <button onclick="showTab('prep')" id="btn-prep" class="tab-btn flex-1 py-2 font-bold text-sm uppercase tracking-wider">Preparação</button>
+                    <button onclick="showTab('play')" id="btn-play" class="tab-btn flex-1 py-2 font-bold text-sm uppercase tracking-wider">Como Jogar</button>
+                </div>
+
+                <div class="p-8 overflow-y-auto max-h-[500px]">
+                    <!-- Aba Regulamento -->
+                    <div id="tab-reg" class="tab-content active space-y-4">
+                        <h2 class="text-2xl font-bold mb-4 border-b border-gray-700 pb-2">⚖️ Artigos Disciplinares</h2>
+                        <div class="space-y-4 text-gray-300">
+                            <div>
+                                <h3 class="text-blue-400 font-bold uppercase text-xs mb-1">Artigo 1: Movimento e Respostas</h3>
+                                <p class="text-sm">Avance conforme o dado. Em casas coloridas, a resposta é obrigatória. Sucesso: +1 casa bônus. Falha: Recuo compulsório de 2 casas.</p>
+                            </div>
+                            <div>
+                                <h3 class="text-purple-400 font-bold uppercase text-xs mb-1">Artigo 2: O Trunfo da Nação</h3>
+                                <p class="text-sm">O acerto em Nação gera um Trunfo Cultural. É a única ferramenta legal para anular suspensões de turno e castigos de bandeira.</p>
+                            </div>
+                            <div>
+                                <h3 class="text-blue-500 font-bold uppercase text-xs mb-1">Artigo 3: A Lei do Estado</h3>
+                                <p class="text-sm">O acerto em Estado garante Imunidade Jurídica. Anula automaticamente qualquer ordem de recuo imposta por rivais ou eventos.</p>
+                            </div>
+                            <div>
+                                <h3 class="text-red-400 font-bold uppercase text-xs mb-1">Artigo 4: Conflito de Fronteira</h3>
+                                <p class="text-sm">Dois jogadores no mesmo espaço ativam disputa imediata. Ambos respondem Território. O perdedor recua 3 casas sem direito a defesa.</p>
+                            </div>
+                            <div>
+                                <h3 class="text-yellow-500 font-bold uppercase text-xs mb-1">Artigo 5: Prova Tripla Final</h3>
+                                <p class="text-sm font-semibold text-yellow-100 italic underline">A casa 57 é o Supremo Tribunal. Para vencer, responda 3 perguntas seguidas (Nação, Estado e Território). Qualquer erro resulta na expulsão imediata e recuo punitivo de 5 casas.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Aba Preparação -->
+                    <div id="tab-prep" class="tab-content space-y-4">
+                        <h2 class="text-2xl font-bold mb-4 border-b border-gray-700 pb-2">📦 Preparação</h2>
+                        <ul class="list-decimal list-inside space-y-4 text-gray-300 text-sm">
+                            <li><strong class="text-white">Escolha do Avatar:</strong> Cada jogador escolhe um pino ou marcador exclusivo.</li>
+                            <li><strong class="text-white">Organização do Baralho:</strong> Separe as cartas em três montes por cores: <span class="text-purple-400">Roxo (Nação)</span>, <span class="text-red-400">Vermelho (Território)</span> e <span class="text-blue-400">Azul (Estado)</span>.</li>
+                            <li><strong class="text-white">Logística Geopolítica:</strong> As cartas de <em class="text-yellow-400">Bandeiras</em> (eventos) ficam em um monte separado ou são lidas diretamente da tabela ao lado.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Aba Como Jogar -->
+                    <div id="tab-play" class="tab-content space-y-4">
+                        <h2 class="text-2xl font-bold mb-4 border-b border-gray-700 pb-2">🎲 Dinâmica da Partida</h2>
+                        <div class="space-y-4 text-gray-300 text-sm leading-relaxed">
+                            <p>1. <strong class="text-white">Ordem de Início:</strong> Defina quem começa (ex: maior valor no dado).</p>
+                            <p>2. <strong class="text-white">Movimentação:</strong> Na sua vez, jogue o dado e avance o número correspondente de casas.</p>
+                            <div class="pl-4 border-l-2 border-gray-700">
+                                <p class="font-bold text-white mb-1">Casas Coloridas:</p>
+                                <p>O jogador à sua direita compra uma carta da cor da casa e lê a pergunta.
+                                <br>• <span class="text-green-400">Acertou:</span> Fica na casa e ganha <span class="font-bold">+1 casa bônus</span>.
+                                <br>• <span class="text-red-400">Errou:</span> Deve voltar 2 casas.</p>
+                            </div>
+                            <p>3. <strong class="text-white">Casas de Bandeiras:</strong> Cumpra imediatamente a consequência histórica descrita na tabela ao lado.</p>
+                            <p>4. <strong class="text-white">Casas Brancas:</strong> São neutras. Nada acontece, o turno apenas encerra.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guia de Bandeiras Aleatório -->
+            <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
+                <h2 class="text-3xl font-bold mb-6 text-gray-800 border-b border-gray-100 pb-2">🚩 Eventos Geopolíticos</h2>
+                <div id="flag-container" class="grid grid-cols-1 gap-3">
+                    <!-- Inserido via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const flagEvents = [
+            { country: "🇧🇷 Brasil", event: "Dimensões Continentais", effect: "Avance 3 casas.", bonus: "Poder: Se você for o último colocado, avance 5 casas em vez de 3.", color: "green" },
+            { country: "🇫🇷 França", event: "Soberania Popular", effect: "Jogue o dado novamente.", bonus: "Estratégia: Se tirar 6, avance 6 casas e escolha um rival para recuar 2 casas.", color: "blue" },
+            { country: "🇷🇺 Rússia", event: "Barreira Climática", effect: "Suspensão de turno por 1 rodada.", bonus: "Resolução: Somente o Trunfo da Nação pode descongelar seu movimento.", color: "red" },
+            { country: "🇩🇪 Alemanha", event: "Burocracia Estatal", effect: "Recue 1 casa e perca o bônus do próximo acerto.", bonus: "Malefício: A organização excessiva do Estado atrasou sua expedição.", color: "yellow" },
+            { country: "🇮🇹 Itália", event: "Fragmentação Histórica", effect: "Recuo obrigatório de 2 casas.", bonus: "Punição: Se não tiver Imunidade do Estado, perca o próximo sorteio de carta.", color: "red" },
+            { country: "🇺🇸 EUA", event: "Hegemonia Diplomática", effect: "Aplique recuo de 3 casas a um oponente à escolha.", bonus: "Estratégia: Ou escolha avançar 2 casas sem penalizar ninguém.", color: "indigo" }
+        ];
+
+        const questions = {
+            nation: [
+                { q: "O que é uma Nação?", a: "Grupo de pessoas unido por cultura, língua, história e tradições comuns." },
+                { q: "Nação precisa de território próprio para existir?", a: "Não. Existem nações sem território (ex: Ciganos e Curdos)." },
+                { q: "Qual a diferença entre Nação e Povo?", a: "Nação é identidade cultural; Povo é o conjunto de cidadãos sob as leis de um país." },
+                { q: "O que é o Nacionalismo?", a: "Sentimento de orgulho e valorização da própria nação." },
+                { q: "Pode haver várias nações em um único Estado?", a: "Sim. São Estados plurinacionais, como a Bolívia ou a Espanha." },
+                { q: "O que é a Autodeterminação dos Povos?", a: "Direito de uma nação decidir como quer ser governada." },
+                { q: "O que são minorias nacionais?", a: "Grupos culturais menores que vivem dentro de um Estado dominado por outra cultura." },
+                { q: "Defina Nação Multiétnica.", a: "Sociedade formada por várias etnias que compartilham a mesma cidadania." },
+                { q: "Qual o papel da língua na nação?", a: "Funciona como o principal meio de união e preservação da cultura." },
+                { q: "Nação e Estado são a mesma coisa?", a: "Não. Estado é a organização política; Nação é o grupo cultural." },
+                { q: "O que é identidade nacional?", a: "O conjunto de símbolos e costumes que fazem alguém se sentir parte de uma nação." },
+                { q: "A nação é permanente?", a: "Ela pode mudar ao longo da história, mas depende da memória e tradição do povo." },
+                { q: "Como nasce uma nação?", a: "Através de um longo processo histórico de convivência e cultura comum." },
+                { q: "Exemplo de nação sem Estado.", a: "Os Curdos, que possuem cultura própria mas não têm país independente." },
+                { q: "O que é patriotismo?", a: "Amor e respeito aos símbolos e à terra da nação." }
+            ],
+            state: [
+                { q: "Quais os 3 elementos do Estado?", a: "Povo, Território e Governo Soberano." },
+                { q: "O que é Soberania?", a: "Poder total dentro do país e independência total fora dele." },
+                { q: "O que é a Constituição?", a: "A lei maior que organiza o Estado e define os direitos do povo." },
+                { q: "Diferencie Estado de Governo.", a: "Estado é a instituição permanente; Governo é quem administra por um tempo." },
+                { q: "O que faz o Poder Judiciário?", a: "Interpreta as leis e resolve conflitos seguindo o direito." },
+                { q: "O que é um Estado-Nação?", a: "Quando as fronteiras do país batem exatamente com o território de uma nação." },
+                { q: "O que é República Federativa?", a: "Forma de Estado onde o poder é dividido entre União, Estados e Municípios." },
+                { q: "Qual o papel do Poder Legislativo?", a: "Criar as leis e fiscalizar as ações do Governo." },
+                { q: "Como o Estado se mantém financeiramente?", a: "Através do pagamento de impostos e tributos pela população." },
+                { q: "O que é Diplomacia?", a: "Ferramenta para manter conversas e acordos entre países soberanos." },
+                { q: "O que faz o Poder Executivo?", a: "Administra o país e coloca as leis em prática no dia a dia." },
+                { q: "O que é o Ministério Público?", a: "Órgão que defende as leis e os interesses da sociedade." },
+                { q: "Quem representa o Estado no exterior?", a: "O Chefe de Estado (no Brasil, o Presidente)." },
+                { q: "O Estado pode existir sem povo?", a: "Não. Sem pessoas não há sociedade para ser organizada politicamente." },
+                { q: "O que é a administração pública?", a: "O conjunto de órgãos que trabalham para o Estado servir o povo." }
+            ],
+            territory: [
+                { q: "Defina Território?", a: "Espaço físico (terra, ar e mar) onde o Estado exerce seu poder." },
+                { q: "Quais as partes do território?", a: "Solo, subsolo, espaço aéreo e mar territorial." },
+                { q: "Diferença entre Limite e Fronteira?", a: "Limite é a linha exata; Fronteira é a área de contato perto dessa linha." },
+                { q: "O que é o Mar Territorial?", a: "Faixa de mar perto da costa que pertence ao país (até 12 milhas)." },
+                { q: "O que é o Espaço Aéreo?", a: "O ar que fica acima de todo o território terrestre e marítimo do país." },
+                { q: "O que é um Enclave?", a: "Território de um país cercado totalmente por outro (ex: Vaticano na Itália)." },
+                { q: "O que são limites naturais?", a: "Divisões baseadas na geografia, como rios e montanhas." },
+                { q: "O que são limites artificiais?", a: "Divisões criadas pelo homem, como cercas ou linhas de mapas." },
+                { q: "O que é território descontínuo?", a: "Partes do mesmo país que não estão ligadas por terra (ex: EUA e Alasca)." },
+                { q: "Por que as fronteiras são vigiadas?", a: "Para garantir a segurança, controle de produtos e soberania." },
+                { q: "O território pode mudar sem guerra?", a: "Sim, por acordos de paz, compra de terras ou tratados." },
+                { q: "O que é soberania sobre o subsolo?", a: "Direito do Estado sobre minérios e petróleo abaixo da terra." },
+                { q: "Qual a função do território?", a: "Servir de base física para a vida da população e ação do Estado." },
+                { q: "O que é zona contígua?", a: "Área além do mar territorial usada para fiscalização alfandegária." },
+                { q: "O que define a fronteira terrestre?", a: "Acordos históricos e tratados assinados entre países vizinhos." }
+            ]
+        };
+
+        function showTab(id) {
+            // Esconde todos
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            // Mostra o selecionado
+            document.getElementById('tab-' + id).classList.add('active');
+            document.getElementById('btn-' + id).classList.add('active');
+        }
+
+        function renderFlags() {
+            const container = document.getElementById('flag-container');
+            const shuffled = [...flagEvents].sort(() => Math.random() - 0.5);
+            container.innerHTML = shuffled.map(f => `
+                <div class="border-l-4 border-${f.color}-500 bg-${f.color}-50 p-3 rounded-r-xl transition hover:shadow-md">
+                    <strong class="text-lg">${f.country}</strong>
+                    <div class="text-xs text-gray-600 font-medium">${f.event}</div>
+                    <p class="text-gray-800 font-bold text-sm mt-1">${f.effect}</p>
+                    <p class="text-[10px] text-gray-500 mt-1 italic">${f.bonus}</p>
+                </div>
+            `).join('');
+        }
+
+        function drawCard(type) {
+            const list = questions[type];
+            const card = list[Math.floor(Math.random() * list.length)];
+
+            const display = document.getElementById('card-display');
+            const inner = document.getElementById('card-inner');
+            const front = document.getElementById('card-front');
+            const answer = document.getElementById('card-answer');
+
+            inner.classList.remove('flipped');
+            front.className = 'card-front text-2xl font-bold ' + (type === 'nation' ? 'card-nation' : type === 'state' ? 'card-state' : 'card-territory');
+            front.innerText = card.q;
+            answer.innerText = card.a;
+
+            display.classList.remove('hidden');
+            display.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        window.onload = renderFlags;
+    </script>
+</body>
+</html>
